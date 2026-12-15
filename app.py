@@ -1,3 +1,4 @@
+import os
 import hashlib, hmac, json, secrets, sqlite3, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -164,5 +165,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(dict(name=name,entries=entries))
 
 if __name__=='__main__':
-    print('Open http://127.0.0.1:8765',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',8765),Handler).serve_forever()
+    port = int(os.environ.get('SETBOOK_PORT', '8766'))
+    server = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+    print(f'Open http://127.0.0.1:{port}', flush=True)
+    server.serve_forever()

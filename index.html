@@ -285,7 +285,7 @@ const translations={
   }
 }
 const t=key=>translations[hi?'hi':'en'][key]??key
-document.addEventListener('invalid',e=>e.target.setCustomValidity(t('Invalid')),true)
+document.addEventListener('invalid',e=>e.target.setCustomValidity(e.target.name==='password'?t('Password needs 8 characters, a number and an uppercase letter'):t('Invalid')),true)
 document.addEventListener('input',e=>e.target.setCustomValidity?.(''))
 
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -427,7 +427,12 @@ function logPage(){
 }
 function changeDay(d){if(d&&(!dirty||confirm(t('Discard unsaved edits?')))){dirty=false;loadDay(d)}logPage()}
 let dirty=false,phase
-function update(){dirty=true;logPage()}
+function update(){
+ const city=$('#city').value
+ dirty=true
+ logPage()
+ $('#city').value=city
+}
 function block(k,item,j){
  const ref=`workout.${k}[${j}]`
  const input=(obj,key,label,attr)=>`<label>${label}<input value="${esc(obj[key])}" ${attr} oninput="dirty=true;${ref}${obj===item?'':'.sets['+item.sets.indexOf(obj)+']'}.${key}=this.value"></label>`
