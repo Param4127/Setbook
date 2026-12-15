@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Setbook • Training journal</title>
 <style>
-*{box-sizing:border-box}body{--bg:#f5f5ef;--paper:#fff;--ink:#172c27;--line:#d9dfd9;--soft:#596963;--green:#164e40;--lime:#d6fc75;margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{overflow-wrap:anywhere;--bg:#f5f5ef;--paper:#fff;--ink:#172c27;--line:#d9dfd9;--soft:#596963;--green:#164e40;--lime:#d6fc75;margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 body.dark{--paper:#192d29;--bg:#101e1b;--ink:#fff;--line:#435751;--soft:#bacac4;--green:#266351}
 header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header{padding:16px 5%;border-bottom:1px solid var(--line);background:var(--paper)}
@@ -27,14 +27,266 @@ table{width:100%;table-layout:fixed;border-spacing:4px;text-align:center}td butt
 <script>
 const $=s=>document.querySelector(s), main=$('main')
 let hi=localStorage.language==='hi', account, days=[], date, workout, library={}, timer
-const t=(en,h)=>hi?h:en
+const translations={
+  "en": {
+    "Chest": "Chest",
+    "Back": "Back",
+    "Legs": "Legs",
+    "Arms": "Arms",
+    "Core": "Core",
+    "Shoulders": "Shoulders",
+    "Warm-up & cardio": "Warm-up & cardio",
+    "Cool-down & mobility": "Cool-down & mobility",
+    "Free Exercise DB": "Free Exercise DB",
+    "Remove set": "Remove set",
+    "Journal": "Journal",
+    "Invalid": "Invalid",
+    "Font": "Font",
+    "Theme": "Theme",
+    "Language": "Language",
+    "Skip to content": "Skip to content",
+    "Close": "Close",
+    "Previous": "Previous",
+    "Next": "Next",
+    "Password needs 8 characters, a number and an uppercase letter": "Password needs 8 characters, a number and an uppercase letter",
+    "Try again in one minute": "Try again in one minute",
+    "Light": "Light",
+    "Dark": "Dark",
+    "Sign out": "Sign out",
+    "Your training journal.": "Your training journal.",
+    "Plan your week. Record every set.": "Plan your week. Record every set.",
+    "Get started": "Get started",
+    "Username": "Username",
+    "Password · 8+ characters": "Password · 8+ characters",
+    "Create account": "Create account",
+    "Sign in": "Sign in",
+    "Username taken": "Username taken",
+    "Check your credentials and connection": "Check your credentials and connection",
+    "Save failed. Check connection or sign in again.": "Save failed. Check connection or sign in again.",
+    "Your profile": "Your profile",
+    "Display name": "Display name",
+    "Activity level": "Activity level",
+    "Main goal": "Main goal",
+    "Trainer · optional": "Trainer · optional",
+    "PT sessions · optional": "PT sessions · optional",
+    "PT start date": "PT start date",
+    "PT end date": "PT end date",
+    "Choose training days →": "Choose training days →",
+    "Check dates": "Check dates",
+    "Training days": "Training days",
+    "Tap a weekday for all four weeks, or pick individual dates.": "Tap a weekday for all four weeks, or pick individual dates.",
+    "Week": "Week",
+    "Save & log workout →": "Save & log workout →",
+    "Loading…": "Loading…",
+    "Clear": "Clear",
+    "Cloudy": "Cloudy",
+    "Fog": "Fog",
+    "Thunderstorm": "Thunderstorm",
+    "Snow": "Snow",
+    "Rain": "Rain",
+    "Consider indoor activity": "Consider indoor activity",
+    "Outdoor walk if comfortable": "Outdoor walk if comfortable",
+    "Weather unavailable. Try a city name.": "Weather unavailable. Try a city name.",
+    "Local weather": "Local weather",
+    "City": "City",
+    "Search": "Search",
+    "Use my location": "Use my location",
+    "Workout log": "Workout log",
+    "Scheduled days": "Scheduled days",
+    "Other": "Other",
+    "Workout date": "Workout date",
+    "Select exercise": "Select exercise",
+    "Save workout": "Save workout",
+    "Choose exercise": "Choose exercise",
+    "Filter by exercise or muscle": "Filter by exercise or muscle",
+    "Add an exercise and enter reps for each main exercise.": "Add an exercise and enter reps for each main exercise.",
+    "Discard unsaved edits?": "Discard unsaved edits?",
+    "Remove": "Remove",
+    "Reps": "Reps",
+    "Kg": "Kg",
+    "Rest (s)": "Rest (s)",
+    "Add set": "Add set",
+    "Time (min)": "Time (min)",
+    "Notes": "Notes",
+    " · Offline list": " · Offline list",
+    " exercises": " exercises",
+    "Workout history": "Workout history",
+    "Edit": "Edit",
+    " reps": " reps",
+    "Your saved workouts will appear here.": "Your saved workouts will appear here.",
+    "Server unavailable": "Server unavailable",
+    "1 ProfileList": [
+      "1 Profile",
+      "2 Schedule",
+      "3 Workout",
+      "History"
+    ],
+    "MonList": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
+    ],
+    "Warm-upList": [
+      "Warm-up",
+      "Workout",
+      "Cool-down"
+    ],
+    "OccasionalList": [
+      "Occasional",
+      "Regular",
+      "Very active"
+    ],
+    "ConsistencyList": [
+      "Consistency",
+      "Strength",
+      "Endurance",
+      "Mobility",
+      "General fitness"
+    ],
+    " kg": " kg",
+    " s": " s",
+    " min · ": " min · "
+  },
+  "hi": {
+    "Chest": "छाती",
+    "Back": "पीठ",
+    "Legs": "पैर",
+    "Arms": "बाहें",
+    "Core": "पेट",
+    "Shoulders": "कंधे",
+    "Warm-up & cardio": "वार्म-अप और कार्डियो",
+    "Cool-down & mobility": "कूल-डाउन और गतिशीलता",
+    "Free Exercise DB": "व्यायाम संग्रह",
+    "Remove set": "सेट हटाएं",
+    "Journal": "डायरी",
+    "Invalid": "कृपया मान जांचें",
+    "Font": "अक्षर आकार बदलें",
+    "Theme": "थीम बदलें",
+    "Language": "भाषा बदलें",
+    "Skip to content": "मुख्य भाग पर जाएं",
+    "Close": "बंद",
+    "Previous": "पिछला",
+    "Next": "अगला",
+    "Password needs 8 characters, a number and an uppercase letter": "पासवर्ड में न्यूनतम 8 अक्षर, एक अंक और एक बड़ा अंग्रेज़ी अक्षर रखें",
+    "Try again in one minute": "एक मिनट बाद पुनः प्रयास करें",
+    "Light": "हल्का",
+    "Dark": "गहरा",
+    "Sign out": "लॉग आउट",
+    "Your training journal.": "आपकी व्यायाम डायरी।",
+    "Plan your week. Record every set.": "सप्ताह की योजना बनाएं। हर सेट दर्ज करें।",
+    "Get started": "शुरू करें",
+    "Username": "यूज़रनेम",
+    "Password · 8+ characters": "पासवर्ड · कम से कम 8 अक्षर",
+    "Create account": "खाता बनाएं",
+    "Sign in": "लॉग इन",
+    "Username taken": "दूसरा यूज़रनेम चुनें",
+    "Check your credentials and connection": "लॉग इन और कनेक्शन जांचें",
+    "Save failed. Check connection or sign in again.": "सेव नहीं हुआ। कनेक्शन या लॉग इन जांचें।",
+    "Your profile": "आपका परिचय",
+    "Display name": "नाम",
+    "Activity level": "गतिविधि स्तर",
+    "Main goal": "मुख्य लक्ष्य",
+    "Trainer · optional": "ट्रेनर · वैकल्पिक",
+    "PT sessions · optional": "निजी सत्र · वैकल्पिक",
+    "PT start date": "शुरुआत",
+    "PT end date": "समाप्ति",
+    "Choose training days →": "दिन चुनें →",
+    "Check dates": "तारीख जांचें",
+    "Training days": "व्यायाम के दिन",
+    "Tap a weekday for all four weeks, or pick individual dates.": "चार हफ़्तों के लिए दिन या अलग तारीख चुनें।",
+    "Week": "सप्ताह",
+    "Save & log workout →": "सेव करें और वर्कआउट लिखें →",
+    "Loading…": "लोड हो रहा है…",
+    "Clear": "साफ़",
+    "Cloudy": "बादल",
+    "Fog": "कोहरा",
+    "Thunderstorm": "आंधी",
+    "Snow": "बर्फ",
+    "Rain": "बारिश",
+    "Consider indoor activity": "अंदर व्यायाम पर विचार करें",
+    "Outdoor walk if comfortable": "सुविधा हो तो बाहर टहलें",
+    "Weather unavailable. Try a city name.": "मौसम उपलब्ध नहीं है। शहर का नाम आज़माएं।",
+    "Local weather": "स्थानीय मौसम",
+    "City": "शहर",
+    "Search": "खोजें",
+    "Use my location": "मेरा स्थान",
+    "Workout log": "वर्कआउट डायरी",
+    "Scheduled days": "चुने हुए दिन",
+    "Other": "अन्य",
+    "Workout date": "तारीख",
+    "Select exercise": "व्यायाम चुनें",
+    "Save workout": "वर्कआउट सेव करें",
+    "Choose exercise": "व्यायाम चुनें",
+    "Filter by exercise or muscle": "व्यायाम या मांसपेशी खोजें",
+    "Add an exercise and enter reps for each main exercise.": "व्यायाम जोड़ें और मुख्य व्यायाम के रेप्स भरें।",
+    "Discard unsaved edits?": "बदलाव हटाएं?",
+    "Remove": "हटाएं",
+    "Reps": "रेप्स",
+    "Kg": "किग्रा",
+    "Rest (s)": "आराम (से.)",
+    "Add set": "सेट जोड़ें",
+    "Time (min)": "समय (मिनट)",
+    "Notes": "नोट्स",
+    " · Offline list": " · ऑफलाइन सूची",
+    " exercises": " व्यायाम",
+    "Workout history": "वर्कआउट इतिहास",
+    "Edit": "बदलें",
+    " reps": " रेप्स",
+    "Your saved workouts will appear here.": "सेव किए हुए वर्कआउट यहाँ दिखेंगे।",
+    "Server unavailable": "सर्वर उपलब्ध नहीं है",
+    "1 ProfileList": [
+      "1 परिचय",
+      "2 दिन",
+      "3 वर्कआउट",
+      "इतिहास"
+    ],
+    "MonList": [
+      "सोम",
+      "मंगल",
+      "बुध",
+      "गुरु",
+      "शुक्र",
+      "शनि",
+      "रवि"
+    ],
+    "Warm-upList": [
+      "वार्म-अप",
+      "व्यायाम",
+      "कूल-डाउन"
+    ],
+    "OccasionalList": [
+      "कभी-कभी",
+      "नियमित",
+      "बहुत सक्रिय"
+    ],
+    "ConsistencyList": [
+      "नियमितता",
+      "ताकत",
+      "सहनशक्ति",
+      "गतिशीलता",
+      "फिटनेस"
+    ],
+    " kg": " किग्रा",
+    " s": " सेकंड",
+    " min · ": " मिनट · "
+  }
+}
+const t=key=>translations[hi?'hi':'en'][key]??key
+document.addEventListener('invalid',e=>e.target.setCustomValidity(t('Invalid')),true)
+document.addEventListener('input',e=>e.target.setCustomValidity?.(''))
+
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function notify(s){$('#msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',4000)}
 function settings(){
+ document.title='Setbook · '+t('Journal')
  document.documentElement.lang=hi?'hi':'en'
  $('#lang').textContent=hi?'English':'हिन्दी'
  document.body.classList.toggle('dark',localStorage.dark==='1')
- $('#theme').textContent=localStorage.dark==='1'?t('Light','हल्का'):t('Dark','गहरा')
+ $('#theme').textContent=localStorage.dark==='1'?t('Light'):t('Dark')
  document.documentElement.style.fontSize=localStorage.large==='1'?'19px':'16px'
  $('#font').textContent=localStorage.large==='1'?'A−':'A+'
 }
@@ -60,11 +312,11 @@ function loadDay(s){date=s;workout=structuredClone(account.entries[s]||{warm:[],
 function field(name,title,value='',attrs=''){return `<label>${title}<input name="${name}" value="${esc(value)}" ${attrs}></label>`}
 function render(){
  const p=current()
- $('nav').innerHTML=account?pages.map((x,i)=>`<a class="${x===p?'on':''}" href="/${x}">${t(['1 Profile','2 Schedule','3 Workout','History'][i],['1 परिचय','2 दिन','3 वर्कआउट','इतिहास'][i])}</a>`).join(''):''
- $('#user').innerHTML=account?`${esc(account.name)} <button onclick="logout()">${t('Sign out','लॉग आउट')}</button>`:''
+ $('nav').innerHTML=account?pages.map((x,i)=>`<a class="${x===p?'on':''}" href="/${x}">${t('1 ProfileList')[i]}</a>`).join(''):''
+ $('#user').innerHTML=account?`${esc(account.name)} <button onclick="logout()">${t('Sign out')}</button>`:''
  if(!account){
- main.innerHTML=`<div class="pair"><section class="cover"><small>SETBOOK / 01</small><h1>${t('Your training journal.','आपकी व्यायाम डायरी।')}</h1><div>${t('Plan your week. Record every set.','सप्ताह की योजना बनाएं। हर सेट दर्ज करें।')}</div></section>
- <section><h2>${t('Get started','शुरू करें')}</h2><form onsubmit="auth(event)">${field('name',t('Username','यूज़रनेम'),'','required minlength=2 maxlength=40 autocomplete=username')}${field('password',t('Password · 8+ characters','पासवर्ड · कम से कम 8 अक्षर'),'','required type=password minlength=8 maxlength=256')}<div class="row"><button class="primary" value="signup">${t('Create account','खाता बनाएं')}</button><button value="login">${t('Sign in','लॉग इन')}</button></div></form></section></div>`
+ main.innerHTML=`<div class="pair"><section class="cover"><small>SETBOOK / 01</small><h1>${t('Your training journal.')}</h1><div>${t('Plan your week. Record every set.')}</div></section>
+ <section><h2>${t('Get started')}</h2><form onsubmit="auth(event)">${field('name',t('Username'),'','required minlength=2 maxlength=40 autocomplete=username')}${field('password',t('Password · 8+ characters'),'','required type=password minlength=8 maxlength=256')}<div class="row"><button class="primary" value="signup">${t('Create account')}</button><button value="login">${t('Sign in')}</button></div></form></section></div>`
  }else if(p==='profile')profile()
  else if(p==='plan')plan()
  else if(p==='history')historyPage()
@@ -73,35 +325,35 @@ function render(){
 async function auth(e){
  e.preventDefault()
  try{await api(e.submitter.value,Object.fromEntries(new FormData(e.target)));location.href=e.submitter.value==='signup'?'/profile':'/log'}
- catch(err){notify(err.message==='409'?t('Username taken','दूसरा यूज़रनेम चुनें'):t('Check your credentials and connection','लॉग इन और कनेक्शन जांचें'))}
+ catch(err){notify(err.message==='409'?t('Username taken'):t('Check your credentials and connection'))}
 }
 async function logout(){await api('logout');location.href='/'}
 async function save(key,value,next){
  try{account=await api('save',{key,value});location.href='/'+next}
- catch{notify(t('Save failed. Check connection or sign in again.','सेव नहीं हुआ। कनेक्शन या लॉग इन जांचें।'))}
+ catch{notify(t('Save failed. Check connection or sign in again.'))}
 }
 function profile(){
  const a=account.entries.profile||{}
- const select=(name,label,en,h)=>`<label>${label}<select name="${name}">${en.map((x,i)=>`<option value="${i}" ${a[name]==i?'selected':''}>${t(x,h[i])}</option>`).join('')}</select></label>`
- main.innerHTML=`<section><h1>${t('Your profile','आपका परिचय')}</h1><form id="personal"><div class="grid">
- ${field('nickname',t('Display name','नाम'),a.nickname??account.name,'required maxlength=60')}
- ${select('level',t('Activity level','गतिविधि स्तर'),['Occasional','Regular','Very active'],['कभी-कभी','नियमित','बहुत सक्रिय'])}
- ${select('goal',t('Main goal','मुख्य लक्ष्य'),['Consistency','Strength','Endurance','Mobility','General fitness'],['नियमितता','ताकत','सहनशक्ति','गतिशीलता','फिटनेस'])}
- ${field('coach',t('Trainer · optional','ट्रेनर · वैकल्पिक'),a.coach,'maxlength=60')}
- ${field('sessions',t('PT sessions · optional','निजी सत्र · वैकल्पिक'),a.sessions,'type=number min=0')}
- ${field('start',t('PT start date','शुरुआत'),a.start,'type=date')}
- ${field('end',t('PT end date','समाप्ति'),a.end,'type=date')}</div>
- <div class="row end"><button class="primary">${t('Choose training days →','दिन चुनें →')}</button></div></form></section>`
- $('#personal').onsubmit=e=>{e.preventDefault();const a=Object.fromEntries(new FormData(e.target));if(a.start&&a.end&&a.start>a.end)return notify(t('Check dates','तारीख जांचें'));save('profile',a,'plan')}
+ const select=(name,label,en)=>`<label>${label}<select name="${name}">${en.map((x,i)=>`<option value="${i}" ${a[name]==i?'selected':''}>${x}</option>`).join('')}</select></label>`
+ main.innerHTML=`<section><h1>${t('Your profile')}</h1><form id="personal"><div class="grid">
+ ${field('nickname',t('Display name'),a.nickname??account.name,'required maxlength=60')}
+ ${select('level',t('Activity level'),t('OccasionalList'))}
+ ${select('goal',t('Main goal'),t('ConsistencyList'))}
+ ${field('coach',t('Trainer · optional'),a.coach,'maxlength=60')}
+ ${field('sessions',t('PT sessions · optional'),a.sessions,'type=number min=0')}
+ ${field('start',t('PT start date'),a.start,'type=date')}
+ ${field('end',t('PT end date'),a.end,'type=date')}</div>
+ <div class="row end"><button class="primary">${t('Choose training days →')}</button></div></form></section>`
+ $('#personal').onsubmit=e=>{e.preventDefault();const a=Object.fromEntries(new FormData(e.target));if(a.start&&a.end&&a.start>a.end)return notify(t('Check dates'));save('profile',a,'plan')}
 }
 function plan(){
- const names=t(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],['सोम','मंगल','बुध','गुरु','शुक्र','शनि','रवि'])
- main.innerHTML=`<section><h1>${t('Training days','व्यायाम के दिन')}</h1><p>${t('Tap a weekday for all four weeks, or pick individual dates.','चार हफ़्तों के लिए दिन या अलग तारीख चुनें।')}</p>
+ const names=t('MonList')
+ main.innerHTML=`<section><h1>${t('Training days')}</h1><p>${t('Tap a weekday for all four weeks, or pick individual dates.')}</p>
  <div class="row"><button onclick="move(-28)">←</button><strong>${start} – ${shift(start,27)}</strong><button onclick="move(28)">→</button></div>
- <table><thead><tr><th></th>${[1,2,3,4].map(i=>`<th>${t('Week','सप्ताह')} ${i}</th>`).join('')}</tr></thead>
+ <table><thead><tr><th></th>${[1,2,3,4].map(i=>`<th>${t('Week')} ${i}</th>`).join('')}</tr></thead>
  <tbody>${names.map((name,i)=>`<tr><th><button style="padding:4px;width:100%" onclick="weekday(${i})">${name}</button></th>${[0,7,14,21].map(j=>{
  const d=shift(start,i+j);return `<td><button aria-label="${d}" aria-pressed="${days.includes(d)}" class="${days.includes(d)?'active':''}" onclick="toggle('${d}');plan()">${d.slice(8)}${account.entries[d]?' ✓':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>
- <div class="row end"><button class="primary" onclick="save('plan',{days},'log')">${t('Save & log workout →','सेव करें और वर्कआउट लिखें →')}</button></div></section>`
+ <div class="row end"><button class="primary" onclick="save('plan',{days},'log')">${t('Save & log workout →')}</button></div></section>`
 }
 function toggle(d){days=days.includes(d)?days.filter(x=>x!==d):[...days,d]}
 function weekday(i){const list=[0,7,14,21].map(j=>shift(start,i+j));const all=list.every(d=>days.includes(d));list.forEach(d=>{if(days.includes(d)===all)toggle(d)});plan()}
@@ -122,7 +374,7 @@ const phases=['warm','main','cool']
 async function weather(local){
  const out=$('#forecast')
  const run=out.dataset.run=String(Date.now())
- out.textContent=t('Loading…','लोड हो रहा है…')
+ out.textContent=t('Loading…')
  async function get(url){
   const response=await fetch(url,{signal:AbortSignal.timeout(8000)})
   if(!response.ok)throw Error()
@@ -134,47 +386,47 @@ async function weather(local){
   const {current:c}=await get('https://api.open-meteo.com/v1/forecast?latitude='+place.latitude+'&longitude='+place.longitude+'&current=temperature_2m,weather_code')
   if(!Number.isFinite(c.temperature_2m)||!Number.isFinite(c.weather_code))throw Error()
   const n=c.weather_code
-  const condition=n===0?t('Clear','साफ़'):n<=3?t('Cloudy','बादल'):n<=48?t('Fog','कोहरा'):n>=95?t('Thunderstorm','आंधी'):(n>=71&&n<=77||n>=85)?t('Snow','बर्फ'):t('Rain','बारिश')
-  const tip=n>3||c.temperature_2m>30||c.temperature_2m<5?t('Consider indoor activity','अंदर व्यायाम पर विचार करें'):t('Outdoor walk if comfortable','सुविधा हो तो बाहर टहलें')
+  const condition=n===0?t('Clear'):n<=3?t('Cloudy'):n<=48?t('Fog'):n>=95?t('Thunderstorm'):(n>=71&&n<=77||n>=85)?t('Snow'):t('Rain')
+  const tip=n>3||c.temperature_2m>30||c.temperature_2m<5?t('Consider indoor activity'):t('Outdoor walk if comfortable')
   if(out.dataset.run===run)out.textContent=[place.name,c.temperature_2m+' °C',condition,tip].filter(Boolean).join(' · ')
- }catch{if(out.dataset.run===run)out.textContent=t('Weather unavailable. Try a city name.','मौसम उपलब्ध नहीं है। शहर का नाम आज़माएं।')}
+ }catch{if(out.dataset.run===run)out.textContent=t('Weather unavailable. Try a city name.')}
 }
 function logPage(){
  const choices=[...new Set([...days,date])].sort()
  main.innerHTML=`<section id="weather">
-<h2>${t('Local weather','स्थानीय मौसम')}</h2>
+<h2>${t('Local weather')}</h2>
 <form class="row" onsubmit="event.preventDefault();weather(false)">
-<label>${t('City','शहर')}<input id="city" maxlength="100" required></label>
-<button>${t('Search','खोजें')}</button>
-<button type="button" onclick="weather(true)">${t('Use my location','मेरा स्थान')}</button>
-</form><output id="forecast" aria-live="polite"></output> · <a style="border:none;padding:0" href="https://open-meteo.com/">Open-Meteo</a></section><form id="journal"><section><h1>${t('Workout log','वर्कआउट डायरी')}</h1><div class="grid">
- <label>${t('Scheduled days','चुने हुए दिन')}<select onchange="changeDay(this.value)">${choices.map(d=>`<option ${d===date?'selected':''} value="${d}">${d}${days.includes(d)?'':' · '+t('Other','अन्य')}</option>`).join('')}</select></label>
- <label>${t('Workout date','तारीख')}<input type="date" value="${date}" required onchange="changeDay(this.value)"></label></div></section>
- ${phases.map((k,i)=>`<section><h2>${t(['Warm-up','Main workout','Cool-down'][i],['वार्म-अप','मुख्य व्यायाम','कूल-डाउन'][i])}</h2>
+<label>${t('City')}<input id="city" maxlength="100" required></label>
+<button>${t('Search')}</button>
+<button type="button" onclick="weather(true)">${t('Use my location')}</button>
+</form><output id="forecast" aria-live="polite"></output> · <a style="border:none;padding:0" href="https://open-meteo.com/">Open-Meteo</a></section><form id="journal"><section><h1>${t('Workout log')}</h1><div class="grid">
+ <label>${t('Scheduled days')}<select onchange="changeDay(this.value)">${choices.map(d=>`<option ${d===date?'selected':''} value="${d}">${d}${days.includes(d)?'':' · '+t('Other')}</option>`).join('')}</select></label>
+ <label>${t('Workout date')}<input type="date" value="${date}" required onchange="changeDay(this.value)"></label></div></section>
+ ${phases.map((k,i)=>`<section><h2>${t('Warm-upList')[i]}</h2>
  ${workout[k].map((item,j)=>block(k,item,j)).join('')}
- <button type="button" onclick="add('${k}')">＋ ${t('Select exercise','व्यायाम चुनें')}</button></section>`).join('')}
- <button class="primary wide">${t('Save workout','वर्कआउट सेव करें')}</button></form><dialog><div class="row"><strong>${t('Choose exercise','व्यायाम चुनें')}</strong><button onclick="this.closest('dialog').close()">×</button></div>
- <input type="search" aria-label="Search" placeholder="${t('Filter by exercise or muscle','व्यायाम या मांसपेशी खोजें')}" oninput="options()"><p id="count"></p><div id="list"></div></dialog>`
+ <button type="button" onclick="add('${k}')">＋ ${t('Select exercise')}</button></section>`).join('')}
+ <button class="primary wide">${t('Save workout')}</button></form><dialog><div class="row"><strong>${t('Choose exercise')}</strong><button onclick="this.closest('dialog').close()">×</button></div>
+ <input type="search" aria-label="${t('Search')}" placeholder="${t('Filter by exercise or muscle')}" oninput="options()"><p id="count"></p><div id="list"></div></dialog>`
  $('#journal').onsubmit=e=>{
  e.preventDefault()
- if(!phases.some(k=>workout[k].length)||workout.main.some(x=>!x.sets.some(s=>s.reps)||x.sets.some(s=>(s.kg||s.rest)&&!s.reps)))return notify(t('Add an exercise and enter reps for each main exercise.','व्यायाम जोड़ें और मुख्य व्यायाम के रेप्स भरें।'))
+ if(!phases.some(k=>workout[k].length)||workout.main.some(x=>!x.sets.some(s=>s.reps)||x.sets.some(s=>(s.kg||s.rest)&&!s.reps)))return notify(t('Add an exercise and enter reps for each main exercise.'))
  save(date,workout,'history')
  }
 }
-function changeDay(d){if(d&&(!dirty||confirm(t('Discard unsaved edits?','बदलाव हटाएं?')))){dirty=false;loadDay(d)}logPage()}
+function changeDay(d){if(d&&(!dirty||confirm(t('Discard unsaved edits?')))){dirty=false;loadDay(d)}logPage()}
 let dirty=false,phase
 function update(){dirty=true;logPage()}
 function block(k,item,j){
  const ref=`workout.${k}[${j}]`
  const input=(obj,key,label,attr)=>`<label>${label}<input value="${esc(obj[key])}" ${attr} oninput="dirty=true;${ref}${obj===item?'':'.sets['+item.sets.indexOf(obj)+']'}.${key}=this.value"></label>`
- return `<div class="block"><div class="row"><strong>${esc(item.name)}</strong><button type="button" onclick="${ref.replace('['+j+']','')}.splice(${j},1);update()">${t('Remove','हटाएं')}</button></div>`+
+ return `<div class="block"><div class="row"><strong>${esc(item.name)}</strong><button type="button" onclick="${ref.replace('['+j+']','')}.splice(${j},1);update()">${t('Remove')}</button></div>`+
  (k==='main'?item.sets.map((s,i)=>`<div class="set"><span>${i+1}</span>
- ${input(s,'reps',t('Reps','रेप्स'),'type=number min=1 '+(s.kg||s.rest?'required':''))}
- ${input(s,'kg',t('Kg','किग्रा'),'type=number min=0 step=any')}
- ${input(s,'rest',t('Rest (s)','आराम (से.)'),'type=number min=0')}
- <button type="button" aria-label="Remove set ${i+1}" ${item.sets.length===1?'disabled':''} onclick="${ref}.sets.splice(${i},1);update()">−</button></div>`).join('')+
- `<button type="button" onclick="${ref}.sets.push({});update()">＋ ${t('Add set','सेट जोड़ें')}</button>`:
- `<div class="grid">${input(item,'minutes',t('Time (min)','समय (मिनट)'),'type=number min=0.1 step=any required')}${input(item,'notes',t('Notes','नोट्स'),'maxlength=300')}</div>`)+' </div>'
+ ${input(s,'reps',t('Reps'),'type=number min=1 '+(s.kg||s.rest?'required':''))}
+ ${input(s,'kg',t('Kg'),'type=number min=0 step=any')}
+ ${input(s,'rest',t('Rest (s)'),'type=number min=0')}
+ <button type="button" aria-label="${t('Remove set')} ${i+1}" ${item.sets.length===1?'disabled':''} onclick="${ref}.sets.splice(${i},1);update()">−</button></div>`).join('')+
+ `<button type="button" onclick="${ref}.sets.push({});update()">＋ ${t('Add set')}</button>`:
+ `<div class="grid">${input(item,'minutes',t('Time (min)'),'type=number min=0.1 step=any required')}${input(item,'notes',t('Notes'),'maxlength=300')}</div>`)+' </div>'
 }
 let fetched=false
 async function add(k){
@@ -187,16 +439,16 @@ async function add(k){
  const extra=data.map(x=>x.name).filter(n=>typeof n==='string'&&!known.has(n)).sort()
  library['Free Exercise DB']=extra;fetched=true
  if($('dialog[open]'))options()
- }catch{if($('#count'))$('#count').textContent+=t(' · Offline list',' · ऑफलाइन सूची')}
+ }catch{if($('#count'))$('#count').textContent+=t(' · Offline list')}
 }
 function options(){
  const query=$('dialog input').value.toLowerCase()
  const list=$('#list');list.replaceChildren()
  let count=0
  for(const [group,names] of Object.entries(library)){
- const matches=names.filter(n=>(group+' '+n).toLowerCase().includes(query))
+ const matches=names.filter(n=>(t(group)+' '+group+' '+n).toLowerCase().includes(query))
  if(!matches.length)continue
- const title=document.createElement('h3');title.textContent=group;list.append(title)
+ const title=document.createElement('h3');title.textContent=t(group);list.append(title)
  for(const name of matches){
  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{
  workout[phase].push(phase==='main'?{name,sets:Array.from({length:4},()=>({}))}:{name})
@@ -204,18 +456,18 @@ function options(){
  };list.append(b);count++
  }
  }
- $('#count').textContent=count+t(' exercises',' व्यायाम')
+ $('#count').textContent=count+t(' exercises')
 }
 function historyPage(){
  const dates=Object.keys(account.entries).filter(k=>/^\d/.test(k)).sort().reverse()
- main.innerHTML=`<h1>${t('Workout history','वर्कआउट इतिहास')}</h1>`+(dates.map(d=>{
+ main.innerHTML=`<h1>${t('Workout history')}</h1>`+(dates.map(d=>{
  const w=account.entries[d]
- return `<section><div class="row"><strong>${d}</strong><a href="/log?date=${d}">${t('Edit','बदलें')}</a></div>${phases.map((k,i)=>w[k].map(x=>`<div class="block"><small>${t(['Warm-up','Workout','Cool-down'][i],['वार्म-अप','व्यायाम','कूल-डाउन'][i])}</small><br><b>${esc(x.name)}</b><br>${k==='main'?x.sets.filter(s=>s.reps).map(s=>esc(s.reps)+t(' reps',' रेप्स')+(s.kg?' × '+esc(s.kg)+' kg':'')+(s.rest?' · '+esc(s.rest)+' s':'')).join('<br>'):esc(x.minutes)+' min · '+esc(x.notes)}</div>`).join('')).join('')}</section>`
- }).join('')||`<section>${t('Your saved workouts will appear here.','सेव किए हुए वर्कआउट यहाँ दिखेंगे।')}</section>`)
+ return `<section><div class="row"><strong>${d}</strong><a href="/log?date=${d}">${t('Edit')}</a></div>${phases.map((k,i)=>w[k].map(x=>`<div class="block"><small>${t('Warm-upList')[i]}</small><br><b>${esc(x.name)}</b><br>${k==='main'?x.sets.filter(s=>s.reps).map(s=>esc(s.reps)+t(' reps')+(s.kg?' × '+esc(s.kg)+t(' kg'):'')+(s.rest?' · '+esc(s.rest)+t(' s'):'')).join('<br>'):esc(x.minutes)+t(' min · ')+esc(x.notes)}</div>`).join('')).join('')}</section>`
+ }).join('')||`<section>${t('Your saved workouts will appear here.')}</section>`)
 }
 async function init(){
  settings()
- try{account=await api('data')}catch(e){if(e.message!=='401')notify(t('Server unavailable','सर्वर उपलब्ध नहीं है'))}
+ try{account=await api('data')}catch(e){if(e.message!=='401')notify(t('Server unavailable'))}
  if(account){
  days=account.entries.plan?.days||[]
  const chosen=new URLSearchParams(location.search).get('date')
