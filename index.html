@@ -328,7 +328,7 @@ function render(){
  $('#user').innerHTML=account?`${esc(account.name)} <button onclick="logout()">${t('Sign out')}</button>`:''
  if(!account){
  main.innerHTML=`<div class="pair"><section class="cover"><small>SETBOOK / 01</small><h1>${t('Your training journal.')}</h1><div>${t('Plan your week. Record every set.')}</div></section>
- <section><h2>${t('Get started')}</h2><form onsubmit="auth(event)">${field('name',t('Username'),'','required minlength=2 maxlength=40 autocomplete=username')}${field('password',t('Password · 8+ characters'),'','required type=password minlength=8 maxlength=256')}<div class="row"><button class="primary" value="signup">${t('Create account')}</button><button value="login">${t('Sign in')}</button></div></form></section></div>`
+ <section><h2>${t('Get started')}</h2><form onsubmit="auth(event)">${field('name',t('Username'),'','required minlength=2 maxlength=40 autocomplete=username')}${field('password',t('Password needs 8 characters, a number and an uppercase letter'),'','required type=password minlength=8 maxlength=256')}<div class="row"><button class="primary" value="signup">${t('Create account')}</button><button value="login">${t('Sign in')}</button></div></form></section></div>`
  }else if(p==='profile')profile()
  else if(p==='plan')plan()
  else if(p==='history')historyPage()
@@ -337,7 +337,7 @@ function render(){
 async function auth(e){
  e.preventDefault()
  try{await api(e.submitter.value,Object.fromEntries(new FormData(e.target)));location.href=e.submitter.value==='signup'?'/profile':'/log'}
- catch(err){notify(err.message==='409'?t('Username taken'):t('Check your credentials and connection'))}
+ catch(err){notify(err.message==='429'?t('Try again in one minute'):err.message==='422'?t('Password needs 8 characters, a number and an uppercase letter'):err.message==='409'?t('Username taken'):t('Check your credentials and connection'))}
 }
 async function logout(){await api('logout');location.href='/'}
 async function save(key,value,next){
