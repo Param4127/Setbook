@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Setbook • Training journal</title>
-<style>
+<style>:focus-visible{outline:3px solid #ec8612;outline-offset:3px}.skip{position:absolute;left:-5000px}.skip:focus{left:5px;z-index:10} 
 *{box-sizing:border-box}body{overflow-wrap:anywhere;--bg:#f5f5ef;--paper:#fff;--ink:#172c27;--line:#d9dfd9;--soft:#596963;--green:#164e40;--lime:#d6fc75;margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 body.dark{--paper:#192d29;--bg:#101e1b;--ink:#fff;--line:#435751;--soft:#bacac4;--green:#266351}
 header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -22,8 +22,8 @@ table{width:100%;table-layout:fixed;border-spacing:4px;text-align:center}td butt
 .row strong{flex:1}.wide{width:100%}#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#192f27;color:white;border-radius:14px;padding:14px;z-index:4}#msg:empty{display:none}nav{gap:6px}nav a{flex:1;text-align:center;padding:9px}
 @media(max-width:650px){.grid,.pair{grid-template-columns:1fr}.cover{min-height:180px;margin-bottom:0}.cover h1{font-size:2.3rem;margin:14px 0}.cover div{display:none}header{gap:6px}header button{padding:8px}section{padding:15px}nav a{font-size:.9rem}td button{font-size:.88rem}th{font-size:.75rem}.set label{font-size:.8rem}}
 </style>
-<header><b class="logo">Setbook</b><button id="lang"></button><button id="font">A+</button><button id="theme"></button><span id="user"></span></header>
-<nav></nav><main></main><div role="status" id="msg"></div>
+<a class="skip" href="#content"></a><header><b class="logo">Setbook</b><button id="lang"></button><button id="font">A+</button><button id="theme"></button><span id="user"></span></header>
+<nav></nav><main id="content" tabindex="-1"></main><div role="status" id="msg"></div>
 <script>
 const $=s=>document.querySelector(s), main=$('main')
 let hi=localStorage.language==='hi', account, days=[], date, workout, library={}, timer
@@ -130,7 +130,7 @@ const translations={
       "Sat",
       "Sun"
     ],
-    "Warm-upList": [
+    "Training": ["Warm-up","Main workout","Cool-down"], "Warm-upList": [
       "Warm-up",
       "Workout",
       "Cool-down"
@@ -253,7 +253,7 @@ const translations={
       "शनि",
       "रवि"
     ],
-    "Warm-upList": [
+    "Training": ["वार्म-अप","मुख्य व्यायाम","कूल-डाउन"], "Warm-upList": [
       "वार्म-अप",
       "व्यायाम",
       "कूल-डाउन"
@@ -282,6 +282,9 @@ document.addEventListener('input',e=>e.target.setCustomValidity?.(''))
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function notify(s){$('#msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',4000)}
 function settings(){
+ $('.skip').textContent=t('Skip to content')
+ for(const [id,key] of Object.entries({font:'Font',theme:'Theme',lang:'Language'}))
+  $('#'+id).setAttribute('aria-label',t(key))
  document.title='Setbook · '+t('Journal')
  document.documentElement.lang=hi?'hi':'en'
  $('#lang').textContent=hi?'English':'हिन्दी'
@@ -349,7 +352,7 @@ function profile(){
 function plan(){
  const names=t('MonList')
  main.innerHTML=`<section><h1>${t('Training days')}</h1><p>${t('Tap a weekday for all four weeks, or pick individual dates.')}</p>
- <div class="row"><button onclick="move(-28)">←</button><strong>${start} – ${shift(start,27)}</strong><button onclick="move(28)">→</button></div>
+ <div class="row"><button aria-label="${t('Previous')}" onclick="move(-28)">←</button><strong>${start} – ${shift(start,27)}</strong><button aria-label="${t('Next')}" onclick="move(28)">→</button></div>
  <table><thead><tr><th></th>${[1,2,3,4].map(i=>`<th>${t('Week')} ${i}</th>`).join('')}</tr></thead>
  <tbody>${names.map((name,i)=>`<tr><th><button style="padding:4px;width:100%" onclick="weekday(${i})">${name}</button></th>${[0,7,14,21].map(j=>{
  const d=shift(start,i+j);return `<td><button aria-label="${d}" aria-pressed="${days.includes(d)}" class="${days.includes(d)?'active':''}" onclick="toggle('${d}');plan()">${d.slice(8)}${account.entries[d]?' ✓':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>
@@ -393,20 +396,20 @@ async function weather(local){
 }
 function logPage(){
  const choices=[...new Set([...days,date])].sort()
- main.innerHTML=`<section id="weather">
+ main.innerHTML=`<h1>${t('Workout log')}</h1><section id="weather">
 <h2>${t('Local weather')}</h2>
 <form class="row" onsubmit="event.preventDefault();weather(false)">
 <label>${t('City')}<input id="city" maxlength="100" required></label>
 <button>${t('Search')}</button>
 <button type="button" onclick="weather(true)">${t('Use my location')}</button>
-</form><output id="forecast" aria-live="polite"></output> · <a style="border:none;padding:0" href="https://open-meteo.com/">Open-Meteo</a></section><form id="journal"><section><h1>${t('Workout log')}</h1><div class="grid">
+</form><output id="forecast" aria-live="polite"></output> · <a style="border:none;padding:0" href="https://open-meteo.com/">Open-Meteo</a></section><form id="journal"><section><div class="grid">
  <label>${t('Scheduled days')}<select onchange="changeDay(this.value)">${choices.map(d=>`<option ${d===date?'selected':''} value="${d}">${d}${days.includes(d)?'':' · '+t('Other')}</option>`).join('')}</select></label>
  <label>${t('Workout date')}<input type="date" value="${date}" required onchange="changeDay(this.value)"></label></div></section>
- ${phases.map((k,i)=>`<section><h2>${t('Warm-upList')[i]}</h2>
+ ${phases.map((k,i)=>`<section><h2>${t('Training')[i]}</h2>
  ${workout[k].map((item,j)=>block(k,item,j)).join('')}
  <button type="button" onclick="add('${k}')">＋ ${t('Select exercise')}</button></section>`).join('')}
- <button class="primary wide">${t('Save workout')}</button></form><dialog><div class="row"><strong>${t('Choose exercise')}</strong><button onclick="this.closest('dialog').close()">×</button></div>
- <input type="search" aria-label="${t('Search')}" placeholder="${t('Filter by exercise or muscle')}" oninput="options()"><p id="count"></p><div id="list"></div></dialog>`
+ <button class="primary wide">${t('Save workout')}</button></form><dialog aria-labelledby="picker"><div class="row"><h2 id="picker">${t('Choose exercise')}</h2><button aria-label="${t('Close')}" onclick="this.closest('dialog').close()">×</button></div>
+ <label>${t('Search')}<input type="search" aria-label="${t('Search')}" placeholder="${t('Filter by exercise or muscle')}" oninput="options()"></label><p id="count"></p><div id="list"></div></dialog>`
  $('#journal').onsubmit=e=>{
  e.preventDefault()
  if(!phases.some(k=>workout[k].length)||workout.main.some(x=>!x.sets.some(s=>s.reps)||x.sets.some(s=>(s.kg||s.rest)&&!s.reps)))return notify(t('Add an exercise and enter reps for each main exercise.'))
