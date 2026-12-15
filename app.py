@@ -26,7 +26,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path in ['/', '/profile','/plan','/log','/history']:
+        if self.path.split('?')[0] in ['/login','/signup','/', '/profile','/plan','/log','/history']:
             return self.send((root/'index.html').read_bytes())
         self.send({},404)
 

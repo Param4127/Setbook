@@ -1,10 +1,19 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Setbook • Training journal</title>
-<style>:focus-visible{outline:3px solid #ec8612;outline-offset:3px}.skip{position:absolute;left:-5000px}.skip:focus{left:5px;z-index:10} 
+<style>
+.scroll{overflow-x:auto;max-width:100%}
+.scroll table{min-width:350px}
+.sets{white-space:nowrap}.scroll .set{min-width:398px}
+.grid>* , .pair>* , .row>*{min-width:0}
+.row label{flex:1 1 170px}
+button,a{max-width:100%;white-space:normal}
+#user{max-width:100%}
+@media(max-width:800px){nav a{flex:1 1 40%}.pair{grid-template-columns:1fr}.cover{min-height:175px}}
+:focus-visible{outline:3px solid #ec8612;outline-offset:3px}.skip{position:absolute;left:-5000px}.skip:focus{left:5px;z-index:10} 
 *{box-sizing:border-box}body{overflow-wrap:anywhere;--bg:#f5f5ef;--paper:#fff;--ink:#172c27;--line:#d9dfd9;--soft:#596963;--green:#164e40;--lime:#d6fc75;margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
 body.dark{--paper:#192d29;--bg:#101e1b;--ink:#fff;--line:#435751;--soft:#bacac4;--green:#266351}
 header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header{padding:16px 5%;border-bottom:1px solid var(--line);background:var(--paper)}
-b.logo{font-size:1.5rem;letter-spacing:-1px;margin-right:auto}b.logo:before{content:"///";background:var(--lime);color:#163629;padding:3px 9px;border-radius:9px;margin-right:9px;font-style:italic}
+.logo{font-size:1.5rem;letter-spacing:-1px;margin-right:auto}.logo:before{content:"///";background:var(--lime);color:#163629;padding:3px 9px;border-radius:9px;margin-right:9px;font-style:italic}
 main,nav{width:min(940px,92%);margin:24px auto}main{margin-bottom:80px}
 button,input,select,a{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--paper);min-height:44px}
 button,a{cursor:pointer;text-decoration:none;font-weight:600}button:hover,a:hover{border-color:#749b87}input,select{width:100%;min-width:0;margin-top:5px}
@@ -22,7 +31,7 @@ table{width:100%;table-layout:fixed;border-spacing:4px;text-align:center}td butt
 .row strong{flex:1}.wide{width:100%}#msg{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#192f27;color:white;border-radius:14px;padding:14px;z-index:4}#msg:empty{display:none}nav{gap:6px}nav a{flex:1;text-align:center;padding:9px}
 @media(max-width:650px){.grid,.pair{grid-template-columns:1fr}.cover{min-height:180px;margin-bottom:0}.cover h1{font-size:2.3rem;margin:14px 0}.cover div{display:none}header{gap:6px}header button{padding:8px}section{padding:15px}nav a{font-size:.9rem}td button{font-size:.88rem}th{font-size:.75rem}.set label{font-size:.8rem}}
 </style>
-<a class="skip" href="#content"></a><header><b class="logo">Setbook</b><button id="lang"></button><button id="font">A+</button><button id="theme"></button><span id="user"></span></header>
+<a class="skip" href="#content"></a><header><a href="/" class="logo">Setbook</a><button id="lang"></button><button id="font">A+</button><button id="theme"></button><span id="user"></span></header>
 <nav></nav><main id="content" tabindex="-1"></main><div role="status" id="msg"></div>
 <script>
 const $=s=>document.querySelector(s), main=$('main')
@@ -353,9 +362,9 @@ function plan(){
  const names=t('MonList')
  main.innerHTML=`<section><h1>${t('Training days')}</h1><p>${t('Tap a weekday for all four weeks, or pick individual dates.')}</p>
  <div class="row"><button aria-label="${t('Previous')}" onclick="move(-28)">←</button><strong>${start} – ${shift(start,27)}</strong><button aria-label="${t('Next')}" onclick="move(28)">→</button></div>
- <table><thead><tr><th></th>${[1,2,3,4].map(i=>`<th>${t('Week')} ${i}</th>`).join('')}</tr></thead>
+ <div class="scroll" tabindex="0"><table><thead><tr><th></th>${[1,2,3,4].map(i=>`<th>${t('Week')} ${i}</th>`).join('')}</tr></thead>
  <tbody>${names.map((name,i)=>`<tr><th><button style="padding:4px;width:100%" onclick="weekday(${i})">${name}</button></th>${[0,7,14,21].map(j=>{
- const d=shift(start,i+j);return `<td><button aria-label="${d}" aria-pressed="${days.includes(d)}" class="${days.includes(d)?'active':''}" onclick="toggle('${d}');plan()">${d.slice(8)}${account.entries[d]?' ✓':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>
+ const d=shift(start,i+j);return `<td><button aria-label="${d}" aria-pressed="${days.includes(d)}" class="${days.includes(d)?'active':''}" onclick="toggle('${d}');plan()">${d.slice(8)}${account.entries[d]?' ✓':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
  <div class="row end"><button class="primary" onclick="save('plan',{days},'log')">${t('Save & log workout →')}</button></div></section>`
 }
 function toggle(d){days=days.includes(d)?days.filter(x=>x!==d):[...days,d]}
@@ -422,7 +431,7 @@ function update(){dirty=true;logPage()}
 function block(k,item,j){
  const ref=`workout.${k}[${j}]`
  const input=(obj,key,label,attr)=>`<label>${label}<input value="${esc(obj[key])}" ${attr} oninput="dirty=true;${ref}${obj===item?'':'.sets['+item.sets.indexOf(obj)+']'}.${key}=this.value"></label>`
- return `<div class="block"><div class="row"><strong>${esc(item.name)}</strong><button type="button" onclick="${ref.replace('['+j+']','')}.splice(${j},1);update()">${t('Remove')}</button></div>`+
+ return `<div class="block scroll" tabindex="0"><div class="row"><strong>${esc(item.name)}</strong><button type="button" onclick="${ref.replace('['+j+']','')}.splice(${j},1);update()">${t('Remove')}</button></div>`+
  (k==='main'?item.sets.map((s,i)=>`<div class="set"><span>${i+1}</span>
  ${input(s,'reps',t('Reps'),'type=number min=1 '+(s.kg||s.rest?'required':''))}
  ${input(s,'kg',t('Kg'),'type=number min=0 step=any')}
@@ -465,7 +474,7 @@ function historyPage(){
  const dates=Object.keys(account.entries).filter(k=>/^\d/.test(k)).sort().reverse()
  main.innerHTML=`<h1>${t('Workout history')}</h1>`+(dates.map(d=>{
  const w=account.entries[d]
- return `<section><div class="row"><strong>${d}</strong><a href="/log?date=${d}">${t('Edit')}</a></div>${phases.map((k,i)=>w[k].map(x=>`<div class="block"><small>${t('Warm-upList')[i]}</small><br><b>${esc(x.name)}</b><br>${k==='main'?x.sets.filter(s=>s.reps).map(s=>esc(s.reps)+t(' reps')+(s.kg?' × '+esc(s.kg)+t(' kg'):'')+(s.rest?' · '+esc(s.rest)+t(' s'):'')).join('<br>'):esc(x.minutes)+t(' min · ')+esc(x.notes)}</div>`).join('')).join('')}</section>`
+ return `<section><div class="row"><strong>${d}</strong><a href="/log?date=${d}">${t('Edit')}</a></div>${phases.map((k,i)=>w[k].map(x=>`<div class="block scroll" tabindex="0"><small>${t('Warm-upList')[i]}</small><br><b>${esc(x.name)}</b><br>${k==='main'?'<div class=sets>'+x.sets.filter(s=>s.reps).map(s=>esc(s.reps)+t(' reps')+(s.kg?' × '+esc(s.kg)+t(' kg'):'')+(s.rest?' · '+esc(s.rest)+t(' s'):'')).join('<br>')+'</div>':esc(x.minutes)+t(' min · ')+esc(x.notes)}</div>`).join('')).join('')}</section>`
  }).join('')||`<section>${t('Your saved workouts will appear here.')}</section>`)
 }
 async function init(){
@@ -476,7 +485,7 @@ async function init(){
  const chosen=new URLSearchParams(location.search).get('date')
  const today=iso(new Date())
  loadDay(chosen&&account.entries[chosen]&&/^\d/.test(chosen)?chosen:today)
- if(!current())history.replaceState({},'','/log')
+ if(['','login','signup','logout'].includes(current()))history.replaceState({},'','/log')
  }
  render()
 }
